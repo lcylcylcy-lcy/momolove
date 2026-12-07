@@ -32,11 +32,11 @@ jobs:
           if [ -f package-lock.json ]; then
             npm ci
           else
-            npm install
+            npm install --no-audit --no-fund
           fi
 
       - name: Build
-        run: npm run build
+        run: npm run build && touch dist/.nojekyll
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
