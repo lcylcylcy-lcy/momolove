@@ -2159,6 +2159,7 @@ export const ThreeHeroStage = forwardRef<ThreeHeroStageHandle, ThreeHeroStagePro
       return;
     }
     const img = new Image();
+    img.referrerPolicy = 'no-referrer';
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       if (!sceneRef.current) return;

@@ -9,6 +9,7 @@ export function loadCanvasImage(
     }
     const tryLoad = (useCors: boolean) => {
       const img = new Image();
+      img.referrerPolicy = 'no-referrer';
       if (useCors && !src.startsWith('data:') && !src.startsWith('blob:')) {
         img.crossOrigin = 'anonymous';
       }

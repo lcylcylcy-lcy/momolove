@@ -562,10 +562,10 @@ export const EndingCanvasStage = forwardRef<EndingCanvasStageHandle, EndingCanva
       let kawakatsuImg: HTMLImageElement | null = null;
       const grainPattern = createFilmGrainPattern(ctx);
 
-      loadCanvasImage(playerPhoto, true).then((img) => {
+      loadCanvasImage(playerPhoto, false).then((img) => {
         if (active) playerImg = img;
       });
-      loadCanvasImage(kawakatsuPhotoUrl, true).then((img) => {
+      loadCanvasImage(kawakatsuPhotoUrl, false).then((img) => {
         if (active) kawakatsuImg = img;
       });
 

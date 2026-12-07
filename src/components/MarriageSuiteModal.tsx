@@ -31,7 +31,7 @@ interface MarriageSuiteModalProps {
 }
 
 function loadImg(src: string): Promise<HTMLImageElement | null> {
-  return loadCanvasImage(src, true);
+  return loadCanvasImage(src, false);
 }
 
 function drawPortraitInCircle(
@@ -89,6 +89,9 @@ export const MarriageSuiteModal: React.FC<MarriageSuiteModalProps> = ({
 
   const [previewDataUrl, setPreviewDataUrl] = useState<string>('');
   const [renderingPreview, setRenderingPreview] = useState(false);
+  const [previewTainted, setPreviewTainted] = useState(false);
+  const previewCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const lastRenderedCanvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const wasOpenRef = useRef(false);
   const capture3DSnapshotRef = useRef(capture3DSnapshot);
@@ -539,7 +542,15 @@ export const MarriageSuiteModal: React.FC<MarriageSuiteModalProps> = ({
       }
 
       if (!cancelled) {
-        setPreviewDataUrl(safeCanvasToDataUrl(out) || '');
+        lastRenderedCanvasRef.current = out;
+        const dataUrl = safeCanvasToDataUrl(out);
+        if (dataUrl) {
+          setPreviewDataUrl(dataUrl);
+          setPreviewTainted(false);
+        } else {
+          setPreviewDataUrl('');
+          setPreviewTainted(true);
+        }
         setRenderingPreview(false);
       }
     };
@@ -549,6 +560,20 @@ export const MarriageSuiteModal: React.FC<MarriageSuiteModalProps> = ({
       cancelled = true;
     };
   }, [isOpen, activeTab, protagonistPhoto, marriageRecord, brideName, partnerName, dateStr, vowText]);
+
+  useEffect(() => {
+    if (!previewTainted || renderingPreview) return;
+    const target = previewCanvasRef.current;
+    const source = lastRenderedCanvasRef.current;
+    if (!target || !source) return;
+    target.width = source.width;
+    target.height = source.height;
+    const tctx = target.getContext('2d');
+    if (tctx) {
+      tctx.clearRect(0, 0, target.width, target.height);
+      tctx.drawImage(source, 0, 0);
+    }
+  }, [previewTainted, renderingPreview, activeTab]);
 
   if (!isOpen) return null;
 
@@ -754,15 +779,26 @@ export const MarriageSuiteModal: React.FC<MarriageSuiteModalProps> = ({
                     alt="婚禮紀念圖預覽"
                     className="max-h-[50dvh] w-auto rounded-xl shadow-2xl object-contain"
                   />
+                ) : previewTainted ? (
+                  <canvas
+                    ref={previewCanvasRef}
+                    className="max-h-[50dvh] w-auto rounded-xl shadow-2xl object-contain"
+                  />
                 ) : null}
               </div>
+
+              {previewTainted && !renderingPreview && (
+                <p className="text-[11px] text-amber-200/90 text-center">
+                  因外部照片跨網域限制無法直接下載 PNG，可直接長按或手機截圖保存預覽圖。
+                </p>
+              )}
 
               <div className="flex flex-col gap-2">
                 <button
                   type="button"
                   onClick={handleDownload}
                   disabled={!previewDataUrl}
-                  className="deepspace-btn-primary w-full min-h-[48px] px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="deepspace-btn-primary w-full min-h-[48px] px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 whitespace-nowrap disabled:opacity-45"
                 >
                   <Download className="w-4 h-4" />
                   <span>

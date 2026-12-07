@@ -370,6 +370,8 @@ export default function App() {
   const [arMirrored, setArMirrored] = useState(true);
   const [danceTvOpen, setDanceTvOpen] = useState(false);
   const [danceVideoFailed, setDanceVideoFailed] = useState(false);
+  const [pipVideoFailed, setPipVideoFailed] = useState(false);
+  const [pipMuted, setPipMuted] = useState(true);
 
   // Audio & Custom Voices
   const [muted, setMuted] = useState(false);
@@ -554,6 +556,7 @@ export default function App() {
       const next = typeof forceState === 'boolean' ? forceState : !danceTvOpen;
       setDanceTvOpen(next);
       if (next) {
+        setPipVideoFailed(false);
         soundEngine.init();
         soundEngine.setDanceMusic(true);
         const video = danceVideoRef.current;
@@ -1131,7 +1134,7 @@ export default function App() {
     ctx.fillRect(px, py, pw, ph);
 
     // Player badge on corner of Polaroid (couple commemorative shot with 川勝)
-    const pImg = protagonistPhoto ? await loadCanvasImage(protagonistPhoto, true) : null;
+    const pImg = protagonistPhoto ? await loadCanvasImage(protagonistPhoto, false) : null;
     if (pImg) {
       ctx.save();
       ctx.beginPath();
@@ -1191,7 +1194,7 @@ export default function App() {
     soundEngine.init();
     soundEngine.playSfx(isWanted ? 'glitch' : 'fanfare');
     const heroCanvas = stageRef.current?.captureSafeCanvas();
-    const playerImg = protagonistPhoto ? await loadCanvasImage(protagonistPhoto, true) : null;
+    const playerImg = protagonistPhoto ? await loadCanvasImage(protagonistPhoto, false) : null;
     const out = document.createElement('canvas');
     out.width = 900;
     out.height = 1220;
@@ -1469,7 +1472,7 @@ export default function App() {
         BG_GRADIENT_CLASS[bgKey]
       } transition-colors duration-700 ${horrorShake ? 'horror-shake' : ''}`}
     >
-      {/* Hidden Dance Video source for Three.js VideoTexture & PiP */}
+      {/* Hidden Dance Video source for Three.js VideoTexture */}
       <video
         ref={danceVideoRef}
         src={DANCE_VIDEO_URL}
@@ -1586,27 +1589,59 @@ export default function App() {
 
       {/* Dance TV Floating PiP Monitor (when active, positioned neatly above vertical rail) */}
       {danceTvOpen && (
-        <div className="fixed top-28 left-3 z-25 w-24 rounded-2xl overflow-hidden border border-amber-300/60 bg-black shadow-2xl">
-          {!danceVideoFailed ? (
+        <div className="fixed top-28 left-3 z-25 w-28 rounded-2xl overflow-hidden border border-amber-300/60 bg-black shadow-2xl">
+          {!pipVideoFailed ? (
             <video
               src={DANCE_VIDEO_URL}
               autoPlay
               loop
-              muted
+              muted={pipMuted}
               playsInline
-              onError={() => setDanceVideoFailed(true)}
-              className="w-full aspect-[9/16] object-cover"
+              onError={() => setPipVideoFailed(true)}
+              onLoadedData={() => setPipVideoFailed(false)}
+              className="w-full aspect-[9/16] object-cover bg-black"
             />
           ) : (
-            <DanceMonitorFallbackCanvas />
+            <div className="relative">
+              <DanceMonitorFallbackCanvas />
+              <div className="absolute inset-x-1 bottom-1 flex gap-1">
+                <button
+                  type="button"
+                  onClick={() => setPipVideoFailed(false)}
+                  className="flex-1 py-1 rounded bg-black/75 text-[9px] font-bold text-amber-200 border border-amber-300/40"
+                >
+                  重試
+                </button>
+                <a
+                  href={DANCE_VIDEO_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 py-1 rounded bg-black/75 text-[9px] font-bold text-rose-200 border border-rose-300/40 text-center"
+                >
+                  原片
+                </a>
+              </div>
+            </div>
           )}
-          <button
-            type="button"
-            onClick={() => toggleDanceTv(false)}
-            className="w-full py-1.5 bg-slate-950/95 text-[10px] font-bold text-amber-200 hover:text-white"
-          >
-            關閉實況
-          </button>
+          <div className="flex border-t border-white/10 bg-slate-950/95">
+            {!pipVideoFailed && (
+              <button
+                type="button"
+                onClick={() => setPipMuted((m) => !m)}
+                className="px-2 py-1.5 text-[10px] font-bold text-slate-300 hover:text-white border-r border-white/10"
+                title={pipMuted ? '開啟影片原聲' : '靜音'}
+              >
+                {pipMuted ? '🔇' : '🔊'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => toggleDanceTv(false)}
+              className="flex-1 py-1.5 text-[10px] font-bold text-amber-200 hover:text-white"
+            >
+              關閉實況
+            </button>
+          </div>
         </div>
       )}
 
