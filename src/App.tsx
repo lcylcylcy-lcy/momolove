@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   BookOpen,
@@ -27,30 +27,63 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
-import { CampusJogCanvas } from './components/CampusJogCanvas';
-import { MarriageSuiteModal } from './components/MarriageSuiteModal';
-import {
-  DanceRhythmGame,
-  FakeSystemModal,
-  FantasySealHorrorGame,
-  FlashlightEscapeGame,
-  MagicChargeGame,
-  OfficeElevatorHorrorGame,
-  QteEscapeGame,
-  WipeGlassesGame,
-  YoyoSignalHorrorGame,
-} from './components/MiniGames';
-import {
-  EndingModal,
-  FlowchartModal,
-  GalleryModal,
-  ImageDownloadModal,
-  LogEntry,
-  LogModal,
-  VoiceStudioModal,
-} from './components/Overlays';
-import { ProtagonistCaptureModal } from './components/ProtagonistCaptureModal';
+import type { LogEntry } from './components/Overlays';
 import { ThreeHeroStage, ThreeHeroStageHandle } from './components/ThreeHeroStage';
+
+const CampusJogCanvas = lazy(() =>
+  import('./components/CampusJogCanvas').then((m) => ({ default: m.CampusJogCanvas }))
+);
+const MarriageSuiteModal = lazy(() =>
+  import('./components/MarriageSuiteModal').then((m) => ({ default: m.MarriageSuiteModal }))
+);
+const ProtagonistCaptureModal = lazy(() =>
+  import('./components/ProtagonistCaptureModal').then((m) => ({ default: m.ProtagonistCaptureModal }))
+);
+const DanceRhythmGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.DanceRhythmGame }))
+);
+const FakeSystemModal = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.FakeSystemModal }))
+);
+const FantasySealHorrorGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.FantasySealHorrorGame }))
+);
+const FlashlightEscapeGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.FlashlightEscapeGame }))
+);
+const MagicChargeGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.MagicChargeGame }))
+);
+const OfficeElevatorHorrorGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.OfficeElevatorHorrorGame }))
+);
+const QteEscapeGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.QteEscapeGame }))
+);
+const WipeGlassesGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.WipeGlassesGame }))
+);
+const YoyoSignalHorrorGame = lazy(() =>
+  import('./components/MiniGames').then((m) => ({ default: m.YoyoSignalHorrorGame }))
+);
+const EndingModal = lazy(() =>
+  import('./components/Overlays').then((m) => ({ default: m.EndingModal }))
+);
+const FlowchartModal = lazy(() =>
+  import('./components/Overlays').then((m) => ({ default: m.FlowchartModal }))
+);
+const GalleryModal = lazy(() =>
+  import('./components/Overlays').then((m) => ({ default: m.GalleryModal }))
+);
+const ImageDownloadModal = lazy(() =>
+  import('./components/Overlays').then((m) => ({ default: m.ImageDownloadModal }))
+);
+const LogModal = lazy(() =>
+  import('./components/Overlays').then((m) => ({ default: m.LogModal }))
+);
+const VoiceStudioModal = lazy(() =>
+  import('./components/Overlays').then((m) => ({ default: m.VoiceStudioModal }))
+);
 import {
   CAMERA_PRESETS,
   DANCE_VIDEO_URL,
@@ -2433,251 +2466,267 @@ export default function App() {
       {/* =====================================================================
           MINI-GAMES & INTERACTIVE ANIMATION STAGES
       ===================================================================== */}
-      {activeMiniGame === 'campus_jog' && (
-        <CampusJogCanvas
-          protagonistPhoto={protagonistPhoto}
-          playerName={playerName}
-          isPreviewOnly={campusJogPreviewOnly}
-          onClose={() => setActiveMiniGame(null)}
-          onComplete={() => {
-            setActiveMiniGame(null);
-            if (!campusJogPreviewOnly) {
+      <Suspense fallback={null}>
+        {activeMiniGame === 'campus_jog' && (
+          <CampusJogCanvas
+            protagonistPhoto={protagonistPhoto}
+            playerName={playerName}
+            isPreviewOnly={campusJogPreviewOnly}
+            onClose={() => setActiveMiniGame(null)}
+            onComplete={() => {
+              setActiveMiniGame(null);
+              if (!campusJogPreviewOnly) {
+                setAffection((a) => Math.min(100, a + 10));
+                spawnHeart(50, 42, '手牽手慢跑完成 +10 ♥', '#fb7185');
+                advanceStory('ch2_1');
+              }
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'wipe_glasses' && (
+          <WipeGlassesGame
+            kawakatsuPhotoUrl={kawakatsuFaceUrl}
+            onComplete={() => {
+              setActiveMiniGame(null);
               setAffection((a) => Math.min(100, a + 10));
-              spawnHeart(50, 42, '手牽手慢跑完成 +10 ♥', '#fb7185');
-              advanceStory('ch2_1');
+              spawnHeart(50, 42, '眼鏡亮晶晶 +10 ♥', '#fde047');
+              advanceStory('ch3_1');
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'magic_charge' && (
+          <MagicChargeGame
+            onComplete={() => {
+              setActiveMiniGame(null);
+              setAffection((a) => Math.min(100, a + 12));
+              spawnHeart(50, 42, '純愛魔力共鳴 +12 ♥', '#c084fc');
+              advanceStory('fan3_1');
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'sing_dance' && (
+          <DanceRhythmGame
+            onMove={(m, act) => {
+              setMood(m);
+              setAction(act);
+            }}
+            onComplete={() => {
+              setActiveMiniGame(null);
+              setAffection((a) => Math.min(100, a + 14));
+              spawnHeart(50, 42, '垃圾車體操達成 +14 ♥', '#facc15');
+              advanceStory('yoyo3_1');
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'flashlight' && (
+          <FlashlightEscapeGame
+            onTriggerQte={() => {
+              setActiveMiniGame('qte');
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'office_elevator_horror' && (
+          <OfficeElevatorHorrorGame
+            onTriggerQte={() => {
+              setActiveMiniGame('qte');
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'fantasy_seal_horror' && (
+          <FantasySealHorrorGame
+            onTriggerQte={() => {
+              setActiveMiniGame('qte');
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'yoyo_tv_horror' && (
+          <YoyoSignalHorrorGame
+            onTriggerQte={() => {
+              setActiveMiniGame('qte');
+            }}
+          />
+        )}
+
+        {activeMiniGame === 'qte' && (
+          <QteEscapeGame
+            route={selectedRoute}
+            onWin={() => {
+              setActiveMiniGame(null);
+              setHorrorShake(false);
+              const r = selectedRoute === 'meta' ? 'campus' : selectedRoute;
+              finishWithEnding(`${r}_horror_escape` as EndingId);
+            }}
+            onLose={() => {
+              setActiveMiniGame(null);
+              setHorrorShake(false);
+              const r = selectedRoute === 'meta' ? 'campus' : selectedRoute;
+              finishWithEnding(`${r}_horror_trapped` as EndingId);
+            }}
+          />
+        )}
+
+        {showFakeSystemModal && (
+          <FakeSystemModal
+            onStay={() => {
+              setShowFakeSystemModal(false);
+              if (fakeModalChoice) {
+                const ch = fakeModalChoice;
+                setFakeModalChoice(null);
+                applyChoiceReply(ch);
+              }
+            }}
+          />
+        )}
+
+        {/* =====================================================================
+            MODALS: ENTRY PROTAGONIST CAMERA, MARRIAGE SUITE, ENDINGS, GALLERY
+        ===================================================================== */}
+        {showProtagonistCapture && (
+          <ProtagonistCaptureModal
+            isOpen={showProtagonistCapture}
+            initialName={playerName}
+            initialPhoto={isFirstEntryCapture ? null : protagonistPhoto}
+            isFirstEntry={isFirstEntryCapture}
+            onClose={() => setShowProtagonistCapture(false)}
+            onComplete={(photoDataUrl, name) => {
+              const finalPhoto = photoDataUrl ?? protagonistPhoto;
+              setPlayerName(name);
+              setProtagonistPhoto(finalPhoto);
+              setShowProtagonistCapture(false);
+              setIsFirstEntryCapture(false);
+              try {
+                localStorage.setItem(
+                  STORAGE_PROTAGONIST,
+                  JSON.stringify({ name, photo: finalPhoto })
+                );
+              } catch {
+                // ignore storage limit if image is very large
+              }
+              showToast(`歡迎 ${name} 進入《戀與深川》！星河頻道已連線`);
+            }}
+          />
+        )}
+
+        {showMarriageSuite && (
+          <MarriageSuiteModal
+            isOpen={showMarriageSuite}
+            initialTab={marriageSuiteInitialTab}
+            protagonistPhoto={protagonistPhoto}
+            playerName={playerName}
+            marriageRecord={marriageRecord}
+            capture3DSnapshot={capture3DSnapshot}
+            onSigned={(rec) => {
+              signedInSessionRef.current = true;
+              setMarriageRecord(rec);
+              setAffection((a) => Math.min(100, a + 20));
+              try {
+                localStorage.setItem(STORAGE_MARRIAGE, JSON.stringify(rec));
+              } catch {
+                // ignore
+              }
+              showToast('結婚證書已正式簽署蓋章！現在可選擇結婚證書、婚紗照或電子喜帖');
+            }}
+            onClose={() => {
+              setShowMarriageSuite(false);
+              if (pendingOfficeEndOnMarriageClose) {
+                setPendingOfficeEndOnMarriageClose(false);
+                const hasMarriage = signedInSessionRef.current || !!marriageRecord;
+                signedInSessionRef.current = false;
+                finishWithEnding(hasMarriage || affection >= 75 ? 'office_true' : 'office_sweet');
+              }
+            }}
+          />
+        )}
+
+        {settledEnding && (
+          <EndingModal
+            ending={settledEnding}
+            affection={affection}
+            protagonistPhoto={protagonistPhoto}
+            playerName={playerName}
+            onEnterIntimate={enterIntimateMode}
+            onOpenMarriageSuite={() => {
+              setSettledEnding(null);
+              setMarriageSuiteInitialTab(marriageRecord ? 'certificate' : 'sign');
+              setPendingOfficeEndOnMarriageClose(false);
+              setShowMarriageSuite(true);
+            }}
+            onPreviewCampusJog={() => {
+              setSettledEnding(null);
+              setCampusJogPreviewOnly(true);
+              setActiveMiniGame('campus_jog');
+            }}
+            onGeneratePolaroid={handleGeneratePolaroid}
+            onGenerateCertPoster={handleGenerateCertPoster}
+            onOpenGallery={() => {
+              setSettledEnding(null);
+              setShowGallery(true);
+            }}
+            onReplay={() => {
+              const r: RouteId =
+                settledEnding && settledEnding.route !== 'horror' ? settledEnding.route : selectedRoute;
+              startRoute(r);
+            }}
+            onReturnLobby={returnToLobby}
+          />
+        )}
+
+        {showGallery && (
+          <GalleryModal
+            isOpen={showGallery}
+            unlockedEndings={unlockedEndings}
+            protagonistPhoto={protagonistPhoto}
+            playerName={playerName}
+            onClose={() => setShowGallery(false)}
+          />
+        )}
+
+        {showFlowchart && (
+          <FlowchartModal
+            isOpen={showFlowchart}
+            visitedNodes={visitedNodes}
+            unlockedCount={unlockedEndings.length}
+            petCount={petCount}
+            playerName={playerName}
+            onJumpNode={(r, nodeId) => startRoute(r, nodeId)}
+            onClose={() => setShowFlowchart(false)}
+          />
+        )}
+
+        {showVoiceStudio && (
+          <VoiceStudioModal
+            isOpen={showVoiceStudio}
+            customVoices={customVoices}
+            onSaveVoice={(slot, url) =>
+              setCustomVoices((prev) => {
+                const old = prev[slot];
+                if (old && old.startsWith('blob:')) URL.revokeObjectURL(old);
+                return { ...prev, [slot]: url };
+              })
             }
-          }}
-        />
-      )}
+            onClose={() => setShowVoiceStudio(false)}
+          />
+        )}
 
-      {activeMiniGame === 'wipe_glasses' && (
-        <WipeGlassesGame
-          kawakatsuPhotoUrl={kawakatsuFaceUrl}
-          onComplete={() => {
-            setActiveMiniGame(null);
-            setAffection((a) => Math.min(100, a + 10));
-            spawnHeart(50, 42, '眼鏡亮晶晶 +10 ♥', '#fde047');
-            advanceStory('ch3_1');
-          }}
-        />
-      )}
+        {showLog && <LogModal isOpen={showLog} logs={logs} onClose={() => setShowLog(false)} />}
 
-      {activeMiniGame === 'magic_charge' && (
-        <MagicChargeGame
-          onComplete={() => {
-            setActiveMiniGame(null);
-            setAffection((a) => Math.min(100, a + 12));
-            spawnHeart(50, 42, '純愛魔力共鳴 +12 ♥', '#c084fc');
-            advanceStory('fan3_1');
-          }}
-        />
-      )}
-
-      {activeMiniGame === 'sing_dance' && (
-        <DanceRhythmGame
-          onMove={(m, act) => {
-            setMood(m);
-            setAction(act);
-          }}
-          onComplete={() => {
-            setActiveMiniGame(null);
-            setAffection((a) => Math.min(100, a + 14));
-            spawnHeart(50, 42, '垃圾車體操達成 +14 ♥', '#facc15');
-            advanceStory('yoyo3_1');
-          }}
-        />
-      )}
-
-      {activeMiniGame === 'flashlight' && (
-        <FlashlightEscapeGame
-          onTriggerQte={() => {
-            setActiveMiniGame('qte');
-          }}
-        />
-      )}
-
-      {activeMiniGame === 'office_elevator_horror' && (
-        <OfficeElevatorHorrorGame
-          onTriggerQte={() => {
-            setActiveMiniGame('qte');
-          }}
-        />
-      )}
-
-      {activeMiniGame === 'fantasy_seal_horror' && (
-        <FantasySealHorrorGame
-          onTriggerQte={() => {
-            setActiveMiniGame('qte');
-          }}
-        />
-      )}
-
-      {activeMiniGame === 'yoyo_tv_horror' && (
-        <YoyoSignalHorrorGame
-          onTriggerQte={() => {
-            setActiveMiniGame('qte');
-          }}
-        />
-      )}
-
-      {activeMiniGame === 'qte' && (
-        <QteEscapeGame
-          route={selectedRoute}
-          onWin={() => {
-            setActiveMiniGame(null);
-            setHorrorShake(false);
-            const r = selectedRoute === 'meta' ? 'campus' : selectedRoute;
-            finishWithEnding(`${r}_horror_escape` as EndingId);
-          }}
-          onLose={() => {
-            setActiveMiniGame(null);
-            setHorrorShake(false);
-            const r = selectedRoute === 'meta' ? 'campus' : selectedRoute;
-            finishWithEnding(`${r}_horror_trapped` as EndingId);
-          }}
-        />
-      )}
-
-      {showFakeSystemModal && (
-        <FakeSystemModal
-          onStay={() => {
-            setShowFakeSystemModal(false);
-            if (fakeModalChoice) {
-              const ch = fakeModalChoice;
-              setFakeModalChoice(null);
-              applyChoiceReply(ch);
-            }
-          }}
-        />
-      )}
-
-      {/* =====================================================================
-          MODALS: ENTRY PROTAGONIST CAMERA, MARRIAGE SUITE, ENDINGS, GALLERY
-      ===================================================================== */}
-      <ProtagonistCaptureModal
-        isOpen={showProtagonistCapture}
-        initialName={playerName}
-        initialPhoto={isFirstEntryCapture ? null : protagonistPhoto}
-        isFirstEntry={isFirstEntryCapture}
-        onClose={() => setShowProtagonistCapture(false)}
-        onComplete={(photoDataUrl, name) => {
-          const finalPhoto = photoDataUrl ?? protagonistPhoto;
-          setPlayerName(name);
-          setProtagonistPhoto(finalPhoto);
-          setShowProtagonistCapture(false);
-          setIsFirstEntryCapture(false);
-          try {
-            localStorage.setItem(
-              STORAGE_PROTAGONIST,
-              JSON.stringify({ name, photo: finalPhoto })
-            );
-          } catch {
-            // ignore storage limit if image is very large
-          }
-          showToast(`歡迎 ${name} 進入《戀與深川》！星河頻道已連線`);
-        }}
-      />
-
-      <MarriageSuiteModal
-        isOpen={showMarriageSuite}
-        initialTab={marriageSuiteInitialTab}
-        protagonistPhoto={protagonistPhoto}
-        playerName={playerName}
-        marriageRecord={marriageRecord}
-        capture3DSnapshot={capture3DSnapshot}
-        onSigned={(rec) => {
-          signedInSessionRef.current = true;
-          setMarriageRecord(rec);
-          setAffection((a) => Math.min(100, a + 20));
-          try {
-            localStorage.setItem(STORAGE_MARRIAGE, JSON.stringify(rec));
-          } catch {
-            // ignore
-          }
-          showToast('結婚證書已正式簽署蓋章！現在可選擇結婚證書、婚紗照或電子喜帖');
-        }}
-        onClose={() => {
-          setShowMarriageSuite(false);
-          if (pendingOfficeEndOnMarriageClose) {
-            setPendingOfficeEndOnMarriageClose(false);
-            const hasMarriage = signedInSessionRef.current || !!marriageRecord;
-            signedInSessionRef.current = false;
-            finishWithEnding(hasMarriage || affection >= 75 ? 'office_true' : 'office_sweet');
-          }
-        }}
-      />
-
-      <EndingModal
-        ending={settledEnding}
-        affection={affection}
-        protagonistPhoto={protagonistPhoto}
-        playerName={playerName}
-        onEnterIntimate={enterIntimateMode}
-        onOpenMarriageSuite={() => {
-          setSettledEnding(null);
-          setMarriageSuiteInitialTab(marriageRecord ? 'certificate' : 'sign');
-          setPendingOfficeEndOnMarriageClose(false);
-          setShowMarriageSuite(true);
-        }}
-        onPreviewCampusJog={() => {
-          setSettledEnding(null);
-          setCampusJogPreviewOnly(true);
-          setActiveMiniGame('campus_jog');
-        }}
-        onGeneratePolaroid={handleGeneratePolaroid}
-        onGenerateCertPoster={handleGenerateCertPoster}
-        onOpenGallery={() => {
-          setSettledEnding(null);
-          setShowGallery(true);
-        }}
-        onReplay={() => {
-          const r: RouteId =
-            settledEnding && settledEnding.route !== 'horror' ? settledEnding.route : selectedRoute;
-          startRoute(r);
-        }}
-        onReturnLobby={returnToLobby}
-      />
-
-      <GalleryModal
-        isOpen={showGallery}
-        unlockedEndings={unlockedEndings}
-        protagonistPhoto={protagonistPhoto}
-        playerName={playerName}
-        onClose={() => setShowGallery(false)}
-      />
-
-      <FlowchartModal
-        isOpen={showFlowchart}
-        visitedNodes={visitedNodes}
-        unlockedCount={unlockedEndings.length}
-        petCount={petCount}
-        playerName={playerName}
-        onJumpNode={(r, nodeId) => startRoute(r, nodeId)}
-        onClose={() => setShowFlowchart(false)}
-      />
-
-      <VoiceStudioModal
-        isOpen={showVoiceStudio}
-        customVoices={customVoices}
-        onSaveVoice={(slot, url) =>
-          setCustomVoices((prev) => {
-            const old = prev[slot];
-            if (old && old.startsWith('blob:')) URL.revokeObjectURL(old);
-            return { ...prev, [slot]: url };
-          })
-        }
-        onClose={() => setShowVoiceStudio(false)}
-      />
-
-      <LogModal isOpen={showLog} logs={logs} onClose={() => setShowLog(false)} />
-
-      <ImageDownloadModal
-        isOpen={!!snapshotPreview.url}
-        title={snapshotPreview.title}
-        imageUrl={snapshotPreview.url}
-        downloadName={snapshotPreview.filename}
-        onClose={() => setSnapshotPreview({ title: '', url: null, filename: 'shenchuan.png' })}
-      />
+        {!!snapshotPreview.url && (
+          <ImageDownloadModal
+            isOpen={!!snapshotPreview.url}
+            title={snapshotPreview.title}
+            imageUrl={snapshotPreview.url}
+            downloadName={snapshotPreview.filename}
+            onClose={() => setSnapshotPreview({ title: '', url: null, filename: 'shenchuan.png' })}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
