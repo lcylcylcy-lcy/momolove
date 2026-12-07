@@ -1,0 +1,6 @@
+{
+  "name": "戀與深川",
+  "description": "戀與深空風格 3D 互動戀愛模擬器：一進入即拍主角登場、校園手牽手慢跑動畫、職場結婚證簽名與婚紗照喜帖生成、全路線獨立 Canvas 結算動畫。",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
