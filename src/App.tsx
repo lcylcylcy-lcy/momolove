@@ -126,6 +126,30 @@ const STORAGE_VISITED = 'caterpillar_visited_v3';
 const STORAGE_HORROR = 'caterpillar_last_horror';
 const STORAGE_PROTAGONIST = 'shenchuan_protagonist_v1';
 const STORAGE_MARRIAGE = 'shenchuan_marriage_v1';
+const SAVE_KEYS = [STORAGE_ENDINGS, STORAGE_VISITED, STORAGE_HORROR, STORAGE_PROTAGONIST, STORAGE_MARRIAGE];
+function exportSaveBackup() {
+  const data: Record<string, string | null> = {};
+  SAVE_KEYS.forEach((k) => { data[k] = localStorage.getItem(k); });
+  const blob = new Blob([JSON.stringify({ game: 'momolove', version: 1, exportedAt: new Date().toISOString(), data }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'momolove-save-backup.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function importSaveBackup(file: File) {
+  file.text().then((text) => {
+    const parsed = JSON.parse(text);
+    const data = parsed && parsed.data ? parsed.data : parsed;
+    let count = 0;
+    SAVE_KEYS.forEach((k) => {
+      if (data && typeof data[k] === 'string') { localStorage.setItem(k, data[k]); count++; }
+    });
+    if (!count) { alert('這個檔案裡沒有戀與深川存檔'); return; }
+    alert('存檔已匯入，重新載入中');
+    location.reload();
+  }).catch(() => alert('存檔檔案讀取失敗'));
+}
 
 const BG_GRADIENT_CLASS: Record<BgType, string> = {
   sakura: 'from-[#231942] via-[#8d497b] to-[#f8c8dc]',
@@ -2449,6 +2473,28 @@ export default function App() {
                 <UserCircle2 className="w-4 h-4 text-rose-200 shrink-0" />
                 <span>玩家檔案設定</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => exportSaveBackup()}
+                className="deepspace-btn-ghost min-h-[46px] px-3 rounded-2xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap"
+              >
+                <span>匯出存檔備份</span>
+              </button>
+
+              <label className="deepspace-btn-ghost min-h-[46px] px-3 rounded-2xl text-xs font-semibold flex items-center gap-2 whitespace-nowrap cursor-pointer">
+                <span>匯入存檔備份</span>
+                <input
+                  type="file"
+                  accept="application/json,.json"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files && e.target.files[0];
+                    if (f) importSaveBackup(f);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
 
               <button
                 type="button"

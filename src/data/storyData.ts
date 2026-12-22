@@ -14,8 +14,8 @@ import {
 export const GAME_TITLE = '戀與深川';
 export const GAME_SUBTITLE = 'Love & Shenchuan · 川勝星河模擬器';
 export const GAME_ICON_URL =
-  'https://i.postimg.cc/3xNMKYPj/557F0A2E-FCD3-4A5E-9676-1222C89EB373.png';
-export const KAWAKATSU_FACE_URL = 'https://i.postimg.cc/k43wKzxB/IMG-0036.jpg';
+  'assets/game-icon.png';
+export const KAWAKATSU_FACE_URL = 'assets/kawakatsu-face.jpg';
 export const DEFAULT_PHOTO_URL = KAWAKATSU_FACE_URL;
 export const DANCE_VIDEO_URL = 'https://yourimageshare.com/ib/NqolMuYlxm.mp4';
 
